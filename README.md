@@ -151,7 +151,7 @@ Cross_Matched_Blazars.ipynb
 <img width="600" height="450" alt="LAT_BAT_index_comparison" src="https://github.com/user-attachments/assets/bed29168-9e31-48ef-ac90-06c7d07641bc" />
 </p>
 
-The other notebook is used analysis of the forecasting results, determining the estimates of detectable counts for future MeV $\gamma$-ray instruments.
+The other notebook is used for analysis of the forecasting results, determining the estimates of detectable counts for future MeV $\gamma$-ray instruments.
 
 ```
 MeV_Blazar_Forecasting.ipynb
