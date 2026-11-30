@@ -2,7 +2,8 @@
 
 This is the repository associated with **Detection Forecasting for Blazars at MeV Energies with Updated Fermi-LAT Swift-BAT Cross Match** (Wessling, T., et al. 2026 - [https://arxiv.org/html/2610.26658v1](https://arxiv.org/html/2610.26658v1).)
 
-<img width="4753" height="6365" alt="N_S_MeV_Blazars_Forecast" src="https://github.com/user-attachments/assets/601281fc-6254-4c2e-a595-23d9debbc5bc" />
+<img width="5007" height="6428" alt="N_S_MeV_Blazars_Forecast" src="https://github.com/user-attachments/assets/058985aa-42cb-44d3-99ee-8d4666f5ad4a" />
+
 
 With the longstanding gap in the MeV $\gamma$-ray regime, and a new suite of MeV instruments with improved sensitivity and detection capabilities currently propsed, the era of MeV astronomy is right around the corner.
 These MeV instruments will have exciting abilities to observe many types of sources at MeV $\gamma$ ray energies. In particular, blazars will be of great interest to MeV instruments, given their prevalence in the $\gamma$ ray sky. Through this work, we motivate the study of blazars at MeV energies by demonstrating the exciting capabilties of next generation MeV $\gamma$-ray instruments. 
@@ -72,7 +73,7 @@ Python3 Blazar_Fitter.py --config Configs/Blazar_Fitter_config_SBPL.yaml
 ```
 The figure below shows an example of a source fit with the log parabola model (left) and a source fit with the smooth broken power law model (right).
 
-<img width="3570" height="1509" alt="Example_SEDS" src="https://github.com/user-attachments/assets/62956445-de9b-4309-a7dc-195c0973f0c4" />
+<img width="3570" height="1509" alt="Example_SEDS" src="https://github.com/user-attachments/assets/41b419fe-cb10-4d0d-8840-848b152ead99" />
 
 Once all fitting is completed, run the SED selection script to export model choice and flux estimates for each source. This script adds the model information and estimated flux points from the selected model as columns onto ```MeV_Blazar_Catalog_v2.fits``` and saves it as  ```MeV_Blazar_Catalog_v2_SED_Fits.fits```.
 
@@ -86,7 +87,7 @@ From the selected SED models, we make luminosity binned averaged SEDs for FSRQs,
 Python3 Template_SEDS.py
 ```
 
-<img width="8959" height="2654" alt="SED_Templates" src="https://github.com/user-attachments/assets/e8003c7d-5871-4114-a50c-55d757a43fd8" />
+<img width="7456" height="3472" alt="SED_Templates" src="https://github.com/user-attachments/assets/286f9c43-3bc3-4967-a4cc-664b0772a81f" />
 
 We utilize the averaged SEDs to compute the k-corrected luminosity required as the lower bound for cumulative source count, N(>S), calculations, and cumulative redshift count, N(>z), calculations. In this work, we utilize LDDE luminosity functions derived from different source populations in the liturature:
 
@@ -120,7 +121,9 @@ Python3 Cross_Match_Blazar_Skymap.py
 ```
 Here we show an example of a large single energy skymap at 1 MeV, annotated to highlight the brightest sources:
 
-<img width="4600" height="2880" alt="Annotated_EG_Skymap_TNR" src="https://github.com/user-attachments/assets/665ba6ad-d692-4b7b-91f9-11960573d988" />
+<p align="center">
+<img width="1329" height="843" alt="Annotated_EG_Skymap_TNR" src="https://github.com/user-attachments/assets/2af19058-fd5d-46a9-a9a4-cf84711f56d3" />
+</p>
 
 To create the figure shown at the top of this README, we run the following script:
 ```
@@ -135,7 +138,7 @@ Similarly, we make plots using the following command for the cumulative redshift
 Python3 N_z_Plotter.py
 ```
 <p align="center">
-<img width="800" height="700" alt="Cumulative_N_z_1 0" src="https://github.com/user-attachments/assets/85dbd5a4-f558-417e-a283-47591b9787e5" />
+<img width="3542" height="3187" alt="Cumulative_N_z_1 0" src="https://github.com/user-attachments/assets/7574be09-3a28-48f4-bc2a-1d2e94659ccc" />
 </p>
 
 ### Notebooks
