@@ -69,7 +69,7 @@ edges[-1] = sens[-1]**2 / edges[-2]
 
 for i in range(len(Select_Energy_Values)):
     fig, axes = plt.subplots(2, 2, figsize=(12, 10), dpi=300, sharex=True, sharey=True)
-    N_z_LF_data_all = [[N_z_LF_data_results.columns[n].tolist() for n in [m+i for m in [2, 11, 20, 29]]], [N_z_LF_data_results.columns[n].tolist() for n in [m+i for m in [38, 47, 56, 65]]], [N_z_LF_data_results.columns[n].tolist() for n in [m+i-36 for m in [110, 119, 128, 137]]]]
+    N_z_LF_data_all = [[N_z_LF_data_results.columns[n].tolist() for n in [m+i for m in [2, 11, 29, 20]]], [N_z_LF_data_results.columns[n].tolist() for n in [m+i for m in [38, 47, 65, 56]]], [N_z_LF_data_results.columns[n].tolist() for n in [m+i-36 for m in [110, 119, 137, 128]]]]
 
     for s in range(len(Sensitivity_Curves)):
         fluxes_redshifts_all_detectable = [Redshifts_Known_all[x] for x in range(len(Redshifts_Known_all)) if Fluxes_Known_all[i][x] >= Sensitivity_Curves[s][i]]
@@ -112,7 +112,7 @@ for i in range(len(Select_Energy_Values)):
 
     fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.53, -0.07), ncol=3, frameon=False, columnspacing=1.2, handletextpad=0.5)
 
-    plt.ylim(0.5, 1000)
+    plt.ylim(0.5, 2000)
     plt.xscale('log')
     plt.xlim(1e-1, 0.8e1)
     

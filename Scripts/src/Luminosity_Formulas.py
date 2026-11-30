@@ -25,6 +25,11 @@ def dVdz_dOmega(z):
 def Monochromatic_k_Correction(nuLnu, z, E):
     return nuLnu(E) / nuLnu(E*(1+z))
 
+def k_cross_band(nuLnu, z, E_obs, band):
+    E = np.logspace(np.log10(band[0]), np.log10(band[1]), 400)
+    L_band = np.trapz(nuLnu(E), np.log(E))        
+    return L_band / nuLnu(E_obs * (1 + z)) 
+
 def K_Corrected_luminosity(flux, nuLnu, z, E):
     Lum_Distance = d_L(z)
     k_corr = Monochromatic_k_Correction(nuLnu, z, E)

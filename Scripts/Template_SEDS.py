@@ -53,13 +53,13 @@ out_dir = "/home/alab_student/Tim/Projects/MeV_Blazars/Outputs/Template_SEDS/"
 
 params_catalog = Table.read(catalog_dir + 'SED_Selected_Model_Params.fits')
 
-set_rc_params(fontsize=26)
+set_rc_params(fontsize=34)
 
-fig, axes = plt.subplots(1, 3, figsize=(30, 9), sharex=True)
+fig, axes = plt.subplots(1, 2, figsize=(30, 11), sharex=True, gridspec_kw={'hspace': 0.1, 'wspace': 0.03})
 
 ax_fsrq = axes[0]
 ax_bll_lp = axes[1]
-ax_bll_hsp = axes[2]
+#ax_bll_hsp = axes[2]
 
 FSRQ_LP_Mask = (params_catalog['Model'] == 'LP') & ((params_catalog['Class'] == 'fsrq') | (params_catalog['Class'] == 'FSRQ'))
 FSRQ_LP_Table = params_catalog[FSRQ_LP_Mask]
@@ -121,6 +121,7 @@ for i in range(len(FSRQ_LP_Lum_bins)-1):
         LP_Alpha = float(Masked_FSRQ_LP_Table['LP_Alpha'][z])
         LP_Beta = float(Masked_FSRQ_LP_Table['LP_Beta'][z])
         redshift = float(Masked_FSRQ_LP_Table['Redshift'][z])
+        print(E0)
         
         nuFnu_LP_source = partial(nuFnu_LP, E0=E0, N0=N0, alpha=LP_Alpha, beta=LP_Beta)
         L_SED = dLdE(dnde=nuFnu_LP_source, z=redshift, log_E1=-2, log_E2=6)
@@ -282,7 +283,7 @@ for i in range(len(BLL_SBPL_Table)):
     z = float(BLL_SBPL_Table['Redshift'][i])
     
     nuFnu_SBPL_source = partial(nuFnu_SBPL, E0=E0, N0=N0, Gam1=SBPL_Index1, Gam2=SBPL_Index2, beta=-SBPL_Beta, E_Break=SBPL_Break_Energy)
-    k_corr_lum = K_Corrected_Band_luminosity(nuFnu = nuFnu_SBPL_source, z=z, E1=E0, E2=1e6)
+    k_corr_lum = K_Corrected_Band_luminosity(nuFnu = nuFnu_SBPL_source, z=z, E1=E0, E2=1e4)
     k_corr_lum_SBPL_BLL.append(k_corr_lum)
         
 BLL_SBPL_Lum_bins = equal_count_bins(k_corr_lum_SBPL_BLL,3)
@@ -345,6 +346,8 @@ for i in range(len(BLL_SBPL_Lum_bins)-1):
     Avg_BLL_HSP_SED_alpha1.append(alpha1_fit)
     Avg_BLL_HSP_SED_alpha2.append(alpha2_fit)
     Avg_BLL_HSP_beta.append(beta_fit)
+    
+    """
     ax_bll_hsp.plot(E_rest_grid, avg_SED, label =f'{round(np.log10(BLL_SBPL_Lum_bins[i]),1)}-{round(np.log10(BLL_SBPL_Lum_bins[i+1]),1)}',color=BLL_colors[i])
     #ax_bll_hsp.plot(E_rest_grid, nuLnu_SBPL(E_rest_grid, *popt), linestyle='--', color='black')
     ax_bll_hsp.fill_between(E_rest_grid, 10**(avg_log_SED-jackknife_errors), 10**(avg_log_SED+jackknife_errors), alpha=0.3, color=BLL_colors[i])
@@ -362,6 +365,7 @@ for i in range(len(BLL_SBPL_Lum_bins)-1):
     ax_bll_hsp.set_title('SBPL BLLs')
     ax_bll_hsp.tick_params()
     ax_bll_hsp.set_ylim(7e41, 1e50)
+    """
 
 fig.tight_layout()
 

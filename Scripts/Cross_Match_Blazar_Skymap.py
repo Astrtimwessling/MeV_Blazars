@@ -17,6 +17,8 @@ set_rc_params(fontsize=18)
 
 MeV_Blazar_Catalog_SED_Fits = Table.read(catalog_dir + "MeV_Blazar_Catalog_v2_SED_Fits.fits")
 
+MeV_Blazar_Catalog_SED_Fits = MeV_Blazar_Catalog_SED_Fits[MeV_Blazar_Catalog_SED_Fits['MeV_Model'] != 'SBPL']
+
 MeV_Estimated_Fluxes = [list(x) for x in MeV_Blazar_Catalog_SED_Fits['MeV_Flux_Estimates'].tolist()]
 Blazar_Classes = MeV_Blazar_Catalog_SED_Fits['Fermi_Type'].tolist()
 MeV_Flux_Estimates_By_Band = list(zip(*MeV_Estimated_Fluxes))

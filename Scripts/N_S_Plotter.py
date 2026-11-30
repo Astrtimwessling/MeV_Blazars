@@ -21,15 +21,28 @@ Sensitivity_List = Luminosity_Function_N_S_Results['Sensitivity'].tolist()
 # Extract N(>S) results from SED modeling of cross-matched sources.
 
 MeV_Blazar_Catalog_SED_Fits = Table.read(catalog_dir + "MeV_Blazar_Catalog_v2_SED_Fits.fits")
-Mask = (MeV_Blazar_Catalog_SED_Fits['MeV_Model'] != 'None')
+Mask = (MeV_Blazar_Catalog_SED_Fits['MeV_Model'] != 'SBPL' ) & (MeV_Blazar_Catalog_SED_Fits['MeV_Model'] != 'None')
 MeV_Blazar_Catalog_SED_Fits = MeV_Blazar_Catalog_SED_Fits[Mask]
 
-MeV_Estimated_Fluxes = [list(x) for x in MeV_Blazar_Catalog_SED_Fits['MeV_Flux_Estimates'].tolist()]
 Blazar_Classes = MeV_Blazar_Catalog_SED_Fits['Fermi_Type'].tolist()
+
+MeV_Estimated_Fluxes = [list(x) for x in MeV_Blazar_Catalog_SED_Fits['MeV_Flux_Estimates'].tolist()]
+MeV_Estimated_Fluxes_Errs = [list(x) for x in MeV_Blazar_Catalog_SED_Fits['MeV_Flux_Estimates_Err'].tolist()]
+
 MeV_Flux_Estimates_By_Band = list(zip(*MeV_Estimated_Fluxes))
+MeV_Flux_Estimates_By_Band_Err = list(zip(*MeV_Estimated_Fluxes_Errs))
 
 FSRQ_Flux_Estimates = list(zip(*[MeV_Estimated_Fluxes[i] for i in range(len(MeV_Estimated_Fluxes)) if Blazar_Classes[i].upper() == 'FSRQ']))
 BLL_Flux_Estimates = list(zip(*[MeV_Estimated_Fluxes[i] for i in range(len(MeV_Estimated_Fluxes)) if Blazar_Classes[i].upper() == 'BLL']))
+
+FSRQ_Flux_Estimates_Err = list(zip(*[MeV_Estimated_Fluxes_Errs[i] for i in range(len(MeV_Estimated_Fluxes_Errs)) if Blazar_Classes[i].upper() == 'FSRQ']))
+BLL_Flux_Estimates_Err = list(zip(*[MeV_Estimated_Fluxes_Errs[i] for i in range(len(MeV_Estimated_Fluxes_Errs)) if Blazar_Classes[i].upper() == 'BLL']))
+
+FSRQ_Flux_Estimates_Upper_Bound = [[a + b for a, b in zip(x, y)] for x, y in zip(FSRQ_Flux_Estimates, FSRQ_Flux_Estimates_Err)]
+FSRQ_Flux_Estimates_Lower_Bound = [[a - b for a, b in zip(x, y)] for x, y in zip(FSRQ_Flux_Estimates, FSRQ_Flux_Estimates_Err)]
+
+BLL_Flux_Estimates_Upper_Bound = [[a + b for a, b in zip(x, y)] for x, y in zip(BLL_Flux_Estimates, BLL_Flux_Estimates_Err)]
+BLL_Flux_Estimates_Lower_Bound = [[a - b for a, b in zip(x, y)] for x, y in zip(BLL_Flux_Estimates, BLL_Flux_Estimates_Err)]
 
 # Import Sensitivity Information for GRAMS Balloon, GRAMS Satellite, AMEGO-X, newASTROGAM, and COSI.
 
@@ -67,9 +80,18 @@ for ax, i in zip(axes, selected_indices):
     N_S_Counts_FSRQ = [len([x for x in FSRQ_Flux_Estimates[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
     N_S_Counts_BLL = [len([x for x in BLL_Flux_Estimates[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
     
-    ax.stairs(N_S_Counts_All, edges, color='black', label='All', baseline=None)
-    ax.stairs(N_S_Counts_FSRQ, edges, color='blue', label='FSRQ', baseline=None)
-    ax.stairs(N_S_Counts_BLL, edges, color='red', label='BLL', baseline=None)
+    N_S_Counts_FSRQ_Upper = [len([x for x in FSRQ_Flux_Estimates_Upper_Bound[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
+    N_S_Counts_FSRQ_Lower = [len([x for x in FSRQ_Flux_Estimates_Lower_Bound[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
+    
+    N_S_Counts_BLL_Upper = [len([x for x in BLL_Flux_Estimates_Upper_Bound[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
+    N_S_Counts_BLL_Lower = [len([x for x in BLL_Flux_Estimates_Lower_Bound[i] if x >= Sensitivity_List[s]]) for s in range(len(Sensitivity_List))]
+
+    
+    #ax.stairs(N_S_Counts_All, edges, color='black', label='All', baseline=None)
+    ax.stairs(N_S_Counts_FSRQ, edges, color='blue', label='Matched FSRQ', baseline=None)
+    ax.stairs(N_S_Counts_BLL, edges, color='red', label='Matched BLL', baseline=None)
+    #ax.stairs(N_S_Counts_FSRQ_Upper, edges, baseline=N_S_Counts_FSRQ_Lower, fill=True, color='blue', alpha=0.3)
+    #ax.stairs(N_S_Counts_BLL_Upper, edges, baseline=N_S_Counts_BLL_Lower, fill=True, color='red', alpha=0.3)
     
     #ax.plot(Sensitivity_List, N_S_Marcotulli[i], label='Marcotulli al. (2022) BAT FSRQ LDDE', linestyle='--', color='blue')
     ax.plot(Sensitivity_List, N_S_Rajguru[i], label='Rajguru et al. (2025) LAT FSRQ LDDE', linestyle='-.', color='blue')
@@ -87,32 +109,33 @@ for ax, i in zip(axes, selected_indices):
     ax.set_xscale('log')
     ax.set_yscale('log')
     
-    ax.axhline(y=1, color='black', linestyle='--', label='1 Source Detection')
+    #ax.axhline(y=1, color='black', linestyle='--', label='1 Source Detection')
     ax.tick_params()
     ax.set_title(f"{Select_Energy_Values[i]} MeV")
     
 for ax in axes:
     ax.label_outer()
 
-fig.supxlabel(r'$S$ [erg/cm$^{2}$/s]', y=0.019, x=0.53)
-fig.supylabel(r'N($>$S) [4$\pi$ str]')
+fig.supxlabel(r'Sensitivity, $S$ [erg/cm$^{2}$/s]', y=0.019, x=0.53)
+fig.supylabel(r'Number of Detectable Sources, N($>$S) [4$\pi$ str]')
 
 handles, labels = axes[0].get_legend_handles_labels()
 
 extra_lines = [
-    plt.Line2D([0], [0], color='grey', linestyle='--', label='GRAMS Balloon'),
-    plt.Line2D([0], [0], color='grey', linestyle='-.', label='GRAMS Satellite'),
-    plt.Line2D([0], [0], color='orange', linestyle='--', label='AMEGO-X'),
-    plt.Line2D([0], [0], color='magenta', linestyle='--', label='newASTROGAM'),
-    plt.Line2D([0], [0], color='green', linestyle='--', label='COSI'),
+    plt.Line2D([0], [0], color='grey', linestyle='--', label=r'GRAMS Balloon ($T_{eff}$ = 35 days)'),
+    plt.Line2D([0], [0], color='grey', linestyle='-.', label=r'GRAMS Satellite ($T_{eff}$ = 1 year)'),
+    plt.Line2D([0], [0], color='orange', linestyle='--', label=r'AMEGO-X ($T_{eff}$ = 3 years)'),
+    plt.Line2D([0], [0], color='magenta', linestyle='--', label=r'newASTROGAM ($T_{eff}$ = 3 years)'),
+    plt.Line2D([0], [0], color='green', linestyle='--', label=r'COSI ($T_{eff}$ = 2 years)'),
 ]
 
 handles += extra_lines
 labels += [l.get_label() for l in extra_lines]
 
-fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.53, -0.065), ncol=4, frameon=False, reverse=False, columnspacing=1.2, handletextpad=0.5)
+fig.legend(handles, labels, loc='lower center', bbox_to_anchor=(0.53, -0.075), ncol=3, frameon=False, reverse=False, columnspacing=1.2, handletextpad=0.5, fontsize=15)
 
-plt.ylim(0.5,10000)
+plt.ylim(0.5,2000)
+plt.xlim(1e-13, 1e-9)
 plt.tight_layout()
 
 plt.savefig(outdir + '/N_S_MeV_Blazars_Forecast.png', bbox_inches='tight', dpi=400)
@@ -219,7 +242,7 @@ for i in selected_indices:
     ax.tick_params(labelsize=14)
     ax.set_title(f"{Select_Energy_Values[i]} MeV", fontsize=17)
 
-    ax.set_xlabel(r'$S$ [erg/cm$^{2}$/s]', fontsize=17)
+    ax.set_xlabel(r'Sensitivity, $S$ [erg/cm$^{2}$/s]', fontsize=17)
     ax.set_ylabel(r'N(>S) [4$\pi$ str]', fontsize=15)
     ax.set_ylim(0.5, 10000)
 

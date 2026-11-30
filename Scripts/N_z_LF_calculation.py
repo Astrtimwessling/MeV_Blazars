@@ -8,7 +8,7 @@ from astropy.table import Table, hstack
 from scipy.integrate import quad
 from functools import partial
 
-from src.LDDE_Luminosity_Functions import LDDE1, LDDE2, LDDE3, LDDE_BLL1, dN_dz, LDDE_BLL2
+from src.LDDE_Luminosity_Functions import LDDE1, LDDE2, LDDE3, LDDE_BLL1, dN_dz, LDDE_BLL2, convert_edges, LF_BAND, bol_to_band_offset
 from src.SED_Models import nuLnu_LP, nuLnu_SBPL
 
 start = time.time()
@@ -50,6 +50,12 @@ z_space.sort()
 
 GRAMS_Flux_Bins = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100]
 
+LF_BAND = {LDDE1: (0.014, 0.195), 
+           LDDE3: (0.014, 0.195), 
+           LDDE2: (1e2, 1e6), 
+           LDDE_BLL1: (1e2, 1e5), 
+           LDDE_BLL2: (1e2, 1e5)}
+
 FSRQ_cmap = plt.get_cmap('Blues')
 FSRQ_colors = [FSRQ_cmap(x) for x in np.linspace(0.4, 0.9, 5)]
 
@@ -70,61 +76,80 @@ N_z_GRAMS_Satellite_LDDE_FSRQ3 = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _
 N_z_newASTROGAM_LDDE_FSRQ3 = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]
 N_z_AMEGO_X_LDDE_FSRQ3 = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))] 
 
-for i in range(len(FSRQ_Catalog)):
-    Lum_bin = FSRQ_Catalog[config['columns']['lum_bin']].tolist()[i]
-    L0 = FSRQ_Catalog[config['columns']['L0']].tolist()[i]
-    z = FSRQ_Catalog[config['columns']['Redshift']].tolist()[i]
-    Alpha = FSRQ_Catalog[config['columns']['LP_Alpha']].tolist()[i]
-    Beta = FSRQ_Catalog[config['columns']['LP_Beta']].tolist()[i]
-    
-    nuLnu_LP_bin = partial(nuLnu_LP, L0=L0, alpha=Alpha, beta=Beta, E0=0.017)
+FSRQ_Catalog.sort(config['columns']['L0'])
 
-    for f in range(len(GRAMS_Flux_Bins)):
-        for zi in range(len(z_space)):
-            if i != len(FSRQ_Catalog)-1:
-                log_L_max1 = Lum_bin[1]
-                log_L_max2 = Lum_bin[1]
-            elif i == len(FSRQ_Catalog) - 1:
-                log_L_max1 = 50
-                log_L_max2 = np.log10(7.3e48)
-                
-            dN_dz1 = partial(dN_dz, LDDE=LDDE1, log_L_max=log_L_max1, i=i, Lum_bin=Lum_bin, nuLnu=nuLnu_LP_bin)
-            dN_dz2 = partial(dN_dz, LDDE=LDDE2, log_L_max=log_L_max2, i=i, Lum_bin=Lum_bin, nuLnu=nuLnu_LP_bin)
-            dN_dz3 = partial(dN_dz, LDDE=LDDE3, log_L_max=log_L_max1, i=i, Lum_bin=Lum_bin, nuLnu=nuLnu_LP_bin)
-        
-            N_z_GRAMS_Balloon1 = quad(dN_dz1, z_space[zi], 8, args=(GRAMS_Balloon_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_GRAMS_Satellite1 = quad(dN_dz1, z_space[zi], 8, args=(GRAMS_Satellite_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_newASTROGAM1 = quad(dN_dz1, z_space[zi], 8, args=(newASTROGAM_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_AMEGO_X1 = quad(dN_dz1, z_space[zi], 8, args=(AMEGO_X_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-                
-            N_z_GRAMS_Balloon2 = quad(dN_dz2, z_space[zi], 8, args=(GRAMS_Balloon_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_GRAMS_Satellite2 = quad(dN_dz2, z_space[zi], 8, args=(GRAMS_Satellite_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_newASTROGAM2 = quad(dN_dz2, z_space[zi], 8, args=(newASTROGAM_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_AMEGO_X2 = quad(dN_dz2, z_space[zi], 8, args=(AMEGO_X_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            
-            N_z_GRAMS_Balloon3 = quad(dN_dz3, z_space[zi], 8, args=(GRAMS_Balloon_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_GRAMS_Satellite3 = quad(dN_dz3, z_space[zi], 8, args=(GRAMS_Satellite_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_newASTROGAM3 = quad(dN_dz3, z_space[zi], 8, args=(newASTROGAM_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_AMEGO_X3 = quad(dN_dz3, z_space[zi], 8, args=(AMEGO_X_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            
-            N_z_GRAMS_Balloon_LDDE_FSRQ1[zi][f] += N_z_GRAMS_Balloon1
+fsrq_bins = [list(b) for b in FSRQ_Catalog[config['columns']['lum_bin']]]
+fsrq_templates = [partial(nuLnu_LP, L0=r[config['columns']['L0']],
+                          alpha=r[config['columns']['LP_Alpha']],
+                          beta=r[config['columns']['LP_Beta']], E0=1.0)
+                  for r in FSRQ_Catalog]
+fsrq_log_edges = [b[0] for b in fsrq_bins] + [fsrq_bins[-1][1]]
+
+fsrq_edges = {LF: convert_edges(fsrq_log_edges, fsrq_templates, LF_BAND[LF])
+              for LF in (LDDE1, LDDE2, LDDE3)}
+for LF, e in fsrq_edges.items():
+    print(LF.__name__, np.round(e, 2))
+
+LF_Z_MAX = {LDDE1: 6.0, LDDE2: 5.0, LDDE3: 6.0}
+LF_Z_MIN = {LDDE1: 0.0, LDDE2: 0.0001, LDDE3: 0.0}
+
+def N_above_z(dNdz_func, z_low, LF, S, E):
+    """All-sky N(>z_low) for one bin; zero if z_low is beyond the LF's range."""
+    lo = max(z_low, LF_Z_MIN[LF])
+    hi = LF_Z_MAX[LF]
+    if lo >= hi:
+        return 0.0
+    return quad(dNdz_func, lo, hi, args=(S, E), epsabs=1e-6, epsrel=1e-4)[0] * 4 * np.pi
+
+n_bins = len(FSRQ_Catalog)
+for i in range(n_bins):
+    print(i)
+    tmpl = fsrq_templates[i]
+
+    dN_dz1 = partial(dN_dz, LDDE=LDDE1, i=i, Lum_bin=fsrq_bins[i], nuLnu=tmpl, n_bins=n_bins,
+                     Lum_bin_band=(fsrq_edges[LDDE1][i], fsrq_edges[LDDE1][i+1]))
+    dN_dz2 = partial(dN_dz, LDDE=LDDE2, i=i, Lum_bin=fsrq_bins[i], nuLnu=tmpl, n_bins=n_bins,
+                     Lum_bin_band=(fsrq_edges[LDDE2][i], fsrq_edges[LDDE2][i+1]))
+    dN_dz3 = partial(dN_dz, LDDE=LDDE3, i=i, Lum_bin=fsrq_bins[i], nuLnu=tmpl, n_bins=n_bins,
+                     Lum_bin_band=(fsrq_edges[LDDE3][i], fsrq_edges[LDDE3][i+1]))
+
+    for f, E in enumerate(GRAMS_Flux_Bins):
+        for zi, z_low in enumerate(z_space):
+
+            N_z_GRAMS_Balloon1   = N_above_z(dN_dz1, z_low, LDDE1, GRAMS_Balloon_Sensitivity[f], E)
+            N_z_GRAMS_Satellite1 = N_above_z(dN_dz1, z_low, LDDE1, GRAMS_Satellite_Sensitivity[f], E)
+            N_z_newASTROGAM1     = N_above_z(dN_dz1, z_low, LDDE1, newASTROGAM_sensitivity[f], E)
+            N_z_AMEGO_X1         = N_above_z(dN_dz1, z_low, LDDE1, AMEGO_X_sensitivity[f], E)
+
+            N_z_GRAMS_Balloon2   = N_above_z(dN_dz2, z_low, LDDE2, GRAMS_Balloon_Sensitivity[f], E)
+            N_z_GRAMS_Satellite2 = N_above_z(dN_dz2, z_low, LDDE2, GRAMS_Satellite_Sensitivity[f], E)
+            N_z_newASTROGAM2     = N_above_z(dN_dz2, z_low, LDDE2, newASTROGAM_sensitivity[f], E)
+            N_z_AMEGO_X2         = N_above_z(dN_dz2, z_low, LDDE2, AMEGO_X_sensitivity[f], E)
+
+            N_z_GRAMS_Balloon3   = N_above_z(dN_dz3, z_low, LDDE3, GRAMS_Balloon_Sensitivity[f], E)
+            N_z_GRAMS_Satellite3 = N_above_z(dN_dz3, z_low, LDDE3, GRAMS_Satellite_Sensitivity[f], E)
+            N_z_newASTROGAM3     = N_above_z(dN_dz3, z_low, LDDE3, newASTROGAM_sensitivity[f], E)
+            N_z_AMEGO_X3         = N_above_z(dN_dz3, z_low, LDDE3, AMEGO_X_sensitivity[f], E)
+
+            N_z_GRAMS_Balloon_LDDE_FSRQ1[zi][f]   += N_z_GRAMS_Balloon1
             N_z_GRAMS_Satellite_LDDE_FSRQ1[zi][f] += N_z_GRAMS_Satellite1
-            N_z_newASTROGAM_LDDE_FSRQ1[zi][f] += N_z_newASTROGAM1
-            N_z_AMEGO_X_LDDE_FSRQ1[zi][f] += N_z_AMEGO_X1
-            
-            N_z_GRAMS_Balloon_LDDE_FSRQ2[zi][f] += N_z_GRAMS_Balloon2
+            N_z_newASTROGAM_LDDE_FSRQ1[zi][f]     += N_z_newASTROGAM1
+            N_z_AMEGO_X_LDDE_FSRQ1[zi][f]         += N_z_AMEGO_X1
+
+            N_z_GRAMS_Balloon_LDDE_FSRQ2[zi][f]   += N_z_GRAMS_Balloon2
             N_z_GRAMS_Satellite_LDDE_FSRQ2[zi][f] += N_z_GRAMS_Satellite2
-            N_z_newASTROGAM_LDDE_FSRQ2[zi][f] += N_z_newASTROGAM2
-            N_z_AMEGO_X_LDDE_FSRQ2[zi][f] += N_z_AMEGO_X2             
-            
-            N_z_GRAMS_Balloon_LDDE_FSRQ3[zi][f] += N_z_GRAMS_Balloon3
+            N_z_newASTROGAM_LDDE_FSRQ2[zi][f]     += N_z_newASTROGAM2
+            N_z_AMEGO_X_LDDE_FSRQ2[zi][f]         += N_z_AMEGO_X2
+
+            N_z_GRAMS_Balloon_LDDE_FSRQ3[zi][f]   += N_z_GRAMS_Balloon3
             N_z_GRAMS_Satellite_LDDE_FSRQ3[zi][f] += N_z_GRAMS_Satellite3
-            N_z_newASTROGAM_LDDE_FSRQ3[zi][f] += N_z_newASTROGAM3
-            N_z_AMEGO_X_LDDE_FSRQ3[zi][f] += N_z_AMEGO_X3   
+            N_z_newASTROGAM_LDDE_FSRQ3[zi][f]     += N_z_newASTROGAM3
+            N_z_AMEGO_X_LDDE_FSRQ3[zi][f]         += N_z_AMEGO_X3
 
 BLL_cmap = plt.get_cmap('Reds')
 BLL_colors = [BLL_cmap(x) for x in np.linspace(0.4, 0.9, 3)]
 
+"""
 print("Calculating counts for SBPL type BLLs...")         
 
 N_z_GRAMS_Balloon_LDDE_BLL1 = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]   
@@ -157,46 +182,57 @@ for i in range(len(BLL_Catalog)):
             N_z_GRAMS_Satellite_LDDE_BLL1[zi][f] += N_z_GRAMS_Satellite
             N_z_newASTROGAM_LDDE_BLL1[zi][f] += N_z_newASTROGAM
             N_z_AMEGO_X_LDDE_BLL1[zi][f] += N_z_AMEGO_X
-
+            
+"""
 print("Calculating counts for LP type BLLs...")           
 
 N_z_GRAMS_Balloon_LDDE_BLL1_LP = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]   
 N_z_GRAMS_Satellite_LDDE_BLL1_LP = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]
 N_z_newASTROGAM_LDDE_BLL1_LP = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]
-N_z_AMEGO_X_LDDE_BLL1_LP = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]     
+N_z_AMEGO_X_LDDE_BLL1_LP = [[0 for _ in range(len(GRAMS_Flux_Bins))] for _ in range(len(z_space))]    
 
-for i in range(len(BLL_LP_Catalog)):
-    Lum_bin = BLL_LP_Catalog[config['columns']['lum_bin']].tolist()[i]
-    L0 = BLL_LP_Catalog[config['columns']['L0']].tolist()[i]
-    z = BLL_LP_Catalog[config['columns']['Redshift']].tolist()[i]
-    Alpha = BLL_LP_Catalog[config['columns']['LP_Alpha']].tolist()[i]
-    Beta = BLL_LP_Catalog[config['columns']['LP_Beta']].tolist()[i]
+BLL_LP_Catalog.sort(config['columns']['L0'])
+
+BLL_LP_bins = [list(b) for b in BLL_LP_Catalog[config['columns']['lum_bin']]]
+BLL_LP_templates = [partial(nuLnu_LP, L0=r[config['columns']['L0']],
+                          alpha=r[config['columns']['LP_Alpha']],
+                          beta=r[config['columns']['LP_Beta']], E0=1)
+                  for r in BLL_LP_Catalog]
+
+BLL_LP_log_edges = [b[0] for b in BLL_LP_bins] + [BLL_LP_bins[-1][1]]
+BLL_LP_edges = {LDDE_BLL1: convert_edges(BLL_LP_log_edges, BLL_LP_templates, LF_BAND[LDDE_BLL1]),
+                LDDE_BLL2: convert_edges(BLL_LP_log_edges, BLL_LP_templates, LF_BAND[LDDE_BLL2])}
+
+for LDDE, e in BLL_LP_edges.items():
+    print(LDDE.__name__, np.round(e, 2))
     
-    nuLnu_LP_bin = partial(nuLnu_LP, L0=L0, alpha=Alpha, beta=Beta, E0=0.017)
+LF_Z_MAX = {LDDE_BLL1: 6.0, LDDE_BLL2: 6.0}
+LF_Z_MIN = {LDDE_BLL1: 0.0, LDDE_BLL2: 0.0001}
+
+n_bins = len(BLL_LP_Catalog)
+
+for i in range(n_bins):
+    print(i)
+    tmpl = BLL_LP_templates[i]
     
-    for f in range(len(GRAMS_Flux_Bins)):
-        for zi in range(len(z_space_bll)):
-            if i != len(BLL_LP_Catalog) - 1:
-                log_L_max = Lum_bin[1]
-            elif i == len(BLL_LP_Catalog) - 1:
-                log_L_max = 52
-            
-            dN_dz_BLL_LP = partial(dN_dz, LDDE=LDDE_BLL2, log_L_max=log_L_max, i=i, Lum_bin=Lum_bin, nuLnu=nuLnu_LP_bin)
-                
-            N_z_GRAMS_Balloon = quad(dN_dz_BLL_LP, z_space_bll[zi], 6, args=(GRAMS_Balloon_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_GRAMS_Satellite = quad(dN_dz_BLL_LP, z_space_bll[zi], 6, args=(GRAMS_Satellite_Sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_newASTROGAM = quad(dN_dz_BLL_LP, z_space_bll[zi], 6, args=(newASTROGAM_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
-            N_z_AMEGO_X = quad(dN_dz_BLL_LP, z_space_bll[zi], 6, args=(AMEGO_X_sensitivity[f], GRAMS_Flux_Bins[f]))[0] * 4 * np.pi
+    dN_dz_BLL_LP = partial(dN_dz, LDDE=LDDE_BLL2, i=i, Lum_bin=BLL_LP_bins[i], nuLnu=tmpl, n_bins=n_bins, Lum_bin_band=(BLL_LP_edges[LDDE_BLL2][i], BLL_LP_edges[LDDE_BLL2][i+1]))
+    
+    for f, E in enumerate(GRAMS_Balloon_Energy):
+        for zi, z_low in enumerate(z_space_bll):
+            N_z_GRAMS_Balloon = N_above_z(dN_dz_BLL_LP, z_low, LDDE_BLL2, GRAMS_Balloon_Sensitivity[f], E)
+            N_z_GRAMS_Satellite = N_above_z(dN_dz_BLL_LP, z_low, LDDE_BLL2, GRAMS_Satellite_Sensitivity[f], E)
+            N_z_newASTROGAM = N_above_z(dN_dz_BLL_LP, z_low, LDDE_BLL2, newASTROGAM_sensitivity[f], E)
+            N_z_AMEGO_X = N_above_z(dN_dz_BLL_LP, z_low, LDDE_BLL2, AMEGO_X_sensitivity[f], E)
 
             N_z_GRAMS_Balloon_LDDE_BLL1_LP[zi][f] += N_z_GRAMS_Balloon
             N_z_GRAMS_Satellite_LDDE_BLL1_LP[zi][f] += N_z_GRAMS_Satellite
             N_z_newASTROGAM_LDDE_BLL1_LP[zi][f] += N_z_newASTROGAM
             N_z_AMEGO_X_LDDE_BLL1_LP[zi][f] += N_z_AMEGO_X
         
-N_z_GRAMS_Balloon_BLL_LDDE_SBPL = list(zip(*N_z_GRAMS_Balloon_LDDE_BLL1))
-N_z_GRAMS_Satellite_BLL_LDDE_SBPL = list(zip(*N_z_GRAMS_Satellite_LDDE_BLL1))
-N_z_newASTROGAM_BLL_LDDE_SBPL = list(zip(*N_z_newASTROGAM_LDDE_BLL1))
-N_z_AMEGO_X_BLL_LDDE_SBPL = list(zip(*N_z_AMEGO_X_LDDE_BLL1))
+#N_z_GRAMS_Balloon_BLL_LDDE_SBPL = list(zip(*N_z_GRAMS_Balloon_LDDE_BLL1))
+#N_z_GRAMS_Satellite_BLL_LDDE_SBPL = list(zip(*N_z_GRAMS_Satellite_LDDE_BLL1))
+#N_z_newASTROGAM_BLL_LDDE_SBPL = list(zip(*N_z_newASTROGAM_LDDE_BLL1))
+#N_z_AMEGO_X_BLL_LDDE_SBPL = list(zip(*N_z_AMEGO_X_LDDE_BLL1))
 
 N_z_GRAMS_Balloon_BLL_LDDE_LP = list(zip(*N_z_GRAMS_Balloon_LDDE_BLL1_LP))
 N_z_GRAMS_Satellite_BLL_LDDE_LP = list(zip(*N_z_GRAMS_Satellite_LDDE_BLL1_LP))
@@ -223,11 +259,16 @@ N_z_GRAMS_Satellite_BLL_LDDE_all = []
 N_z_newASTROGAM_BLL_LDDE_all = []
 N_z_AMEGO_X_BLL_LDDE_all = []
 
-for s in range(len(N_z_GRAMS_Balloon_BLL_LDDE_SBPL)):
-    N_z_GRAMS_Balloon_BLL_LDDE_all.append([N_z_GRAMS_Balloon_BLL_LDDE_SBPL[s][f] + N_z_GRAMS_Balloon_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Balloon_BLL_LDDE_SBPL[s]))])
-    N_z_GRAMS_Satellite_BLL_LDDE_all.append([N_z_GRAMS_Satellite_BLL_LDDE_SBPL[s][f] + N_z_GRAMS_Satellite_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Satellite_BLL_LDDE_SBPL[s]))])
-    N_z_newASTROGAM_BLL_LDDE_all.append([N_z_newASTROGAM_BLL_LDDE_SBPL[s][f] + N_z_newASTROGAM_BLL_LDDE_LP[s][f] for f in range(len(N_z_newASTROGAM_BLL_LDDE_SBPL[s]))])
-    N_z_AMEGO_X_BLL_LDDE_all.append([N_z_AMEGO_X_BLL_LDDE_SBPL[s][f] + N_z_AMEGO_X_BLL_LDDE_LP[s][f] for f in   range(len(N_z_AMEGO_X_BLL_LDDE_SBPL[s]))])
+for s in range(len(N_z_GRAMS_Balloon_BLL_LDDE_LP)):
+    #N_z_GRAMS_Balloon_BLL_LDDE_all.append([N_z_GRAMS_Balloon_BLL_LDDE_SBPL[s][f] + N_z_GRAMS_Balloon_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Balloon_BLL_LDDE_SBPL[s]))])
+    #N_z_GRAMS_Satellite_BLL_LDDE_all.append([N_z_GRAMS_Satellite_BLL_LDDE_SBPL[s][f] + N_z_GRAMS_Satellite_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Satellite_BLL_LDDE_SBPL[s]))])
+    #N_z_newASTROGAM_BLL_LDDE_all.append([N_z_newASTROGAM_BLL_LDDE_SBPL[s][f] + N_z_newASTROGAM_BLL_LDDE_LP[s][f] for f in range(len(N_z_newASTROGAM_BLL_LDDE_SBPL[s]))])
+    #N_z_AMEGO_X_BLL_LDDE_all.append([N_z_AMEGO_X_BLL_LDDE_SBPL[s][f] + N_z_AMEGO_X_BLL_LDDE_LP[s][f] for f in   range(len(N_z_AMEGO_X_BLL_LDDE_SBPL[s]))])
+    
+    N_z_GRAMS_Balloon_BLL_LDDE_all.append([N_z_GRAMS_Balloon_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Balloon_BLL_LDDE_LP[s]))])
+    N_z_GRAMS_Satellite_BLL_LDDE_all.append([N_z_GRAMS_Satellite_BLL_LDDE_LP[s][f] for f in range(len(N_z_GRAMS_Satellite_BLL_LDDE_LP[s]))])
+    N_z_newASTROGAM_BLL_LDDE_all.append([N_z_newASTROGAM_BLL_LDDE_LP[s][f] for f in range(len(N_z_newASTROGAM_BLL_LDDE_LP[s]))])
+    N_z_AMEGO_X_BLL_LDDE_all.append([N_z_AMEGO_X_BLL_LDDE_LP[s][f] for f in   range(len(N_z_AMEGO_X_BLL_LDDE_LP[s]))])
 
 GRAMS_Balloon_Names_LDDE_BLL1 = [f'N_z_GRAMS_Balloon_{GRAMS_Flux_Bins[s]}_LDDE_BLL_MeV' for s in range(len(GRAMS_Flux_Bins))]
 GRAMS_Satellite_Names_LDDE_BLL1 = [f'N_z_GRAMS_Satellite_{GRAMS_Flux_Bins[s]}_LDDE_BLL_MeV' for s in range(len(GRAMS_Flux_Bins))]

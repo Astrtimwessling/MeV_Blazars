@@ -12,18 +12,28 @@ Fitting_X_ray_data: True
 Fitting_Gamma_ray_data: True
 Show_sensitivity_curve: False
 
+
+Datasets_Component1: ['Swift', 'Fermi']
+Dataset_Component1_Names: ['Swift-BAT', 'Fermi-LAT']
+Dataset_Component1_Colors: ['red', 'blue']
+Datasets_Component2:
+
 columns:
   source_name: 'Fermi_Counterpart_Name'
   source_class: 'Fermi_Type'
   source_SED_class: 'SED_Class'
-  energy_bands: 'Energy'
+  energy_bands: 'Energy_Bands'
+  energy_band_err: 'Energy_Band_Err'
   energy_units: 'MeV'
-  energy_flux: 'Energy_Flux'
-  energy_flux_err: 'Energy_Flux_Err'
+  energy_flux: 'Energy_Flux_Bands'
+  energy_flux_err: 'Energy_Flux_Band_Err'
   energy_flux_units: 'MeV cm-2 s-1'
+  is_ul_flag: 'is_ul'
   diff_flux_units: 'MeV-1 cm-2 s-1'
   x_ray_index: 'Swift_Photon_Index'
   gamma_ray_index: 'Fermi_Photon_Index'
+  
+  in_FLE: 'In_2FLE'
 
 fit_parameters:
   model: 'Smooth Broken Power Law'
@@ -40,7 +50,7 @@ fit_parameters:
   bcu_beta: 0.01
 
   # Broken power law parameters
-  break_energy: 10 
+  break_energy: 1
   curvature: 1
   
   
