@@ -1,6 +1,6 @@
 # Observation Forecasting for Blazars by Future MeV $\gamma$-Ray Instruments
 
-This is the repository associated with **Detection Forecasting for Blazars at MeV Energies with Updated Fermi-LAT Swift-BAT Cross Match** (Wessling, T., et al. 2026 - Manuscript under collaboration review.)
+This is the repository associated with **Detection Forecasting for Blazars at MeV Energies with Updated Fermi-LAT Swift-BAT Cross Match** (Wessling, T., et al. 2026 - [https://arxiv.org/html/2610.26658v1](https://arxiv.org/html/2610.26658v1).)
 
 <img width="4753" height="6365" alt="N_S_MeV_Blazars_Forecast" src="https://github.com/user-attachments/assets/601281fc-6254-4c2e-a595-23d9debbc5bc" />
 
